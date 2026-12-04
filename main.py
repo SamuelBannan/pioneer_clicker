@@ -4,7 +4,7 @@
 
 import os
 import pygame
-
+import time
 # === SETUP ===
 # Make Python look for files (images, sounds, music) in the SAME folder as this .py file.
 # Without this line, you can get "FileNotFoundError: No file 'pete.png' found"
@@ -19,19 +19,21 @@ clock = pygame.time.Clock()                    # Controls how fast the loop runs
 
 # Load Pete's picture and the Store logo (the upgrade button).
 # Pete's file is 535 x 466 pixels, too big for the window, so we shrink it.
-click_img = pygame.image.load("pete.png")
+click_img = pygame.image.load("cookie.png")
 logo_img = pygame.image.load("Store.png")
 click_img = pygame.transform.scale(click_img, (300, 261))
+theif_img = pygame.image.load("pete.png")
 
 # A "rect" is a rectangle that holds the position and size of an image.
 # We use rects to know where to draw images and to detect mouse clicks.
-click_rect = click_img.get_rect(topleft=(150, 30))    # Pete sits near the top
+click_rect = click_img.get_rect(topleft=(150, 30))    # Cookie sits near the top
 logo_rect = logo_img.get_rect(topleft=(180, 540))     # Logo sits below the text
-
+theif_rect = theif_img.get_rect(topleft=(90, 30))   # Theif sits in the by cookie
 # === GAME VARIABLES ===
 score = 0     # How many points the player has earned
 ppc = 1       # Points Per Click, how much each click is worth
 cost = 100    # How much the next upgrade costs
+stolen = False # Whether theif has stolen cookies
 
 # === MAIN GAME LOOP ===
 # This loop runs over and over until the player closes the window.
@@ -56,6 +58,13 @@ while running:
                 ppc = ppc + 1                # Each click is now worth one more point
                 cost = int(cost * 1.5)       # NEW: next upgrade costs 50 percent more
 
+            #Do cookies get stolen?
+            if score > cost * 2:
+                score = int(score - score / 4)  # The thief steals a quarter of the cookies
+                stolen = True
+                stolen_until = time.time() + 3
+                
+
     # --- Draw everything to the screen ---
     # Always fill the background first, otherwise old frames stay visible.
     screen.fill((255, 255, 255))             # White. Colors are (Red, Green, Blue).
@@ -72,6 +81,13 @@ while running:
     # Only show the logo (the upgrade button) when the player can afford it.
     if score >= cost:                                               # NEW
         screen.blit(logo_img, logo_rect)                            # CHANGED: indented
+
+    # Show Pete and the theft message for 3 seconds
+    if stolen:
+        screen.blit(theif_img, theif_rect)
+        screen.blit(font.render("Pete has stolen a bunch of cookies!", True, (255, 0, 0)), (80, 315))
+        if time.time() > stolen_until:
+            stolen = False
 
     # Tell PyGame to actually show everything we just drew this frame.
     pygame.display.flip()
